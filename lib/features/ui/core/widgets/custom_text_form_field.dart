@@ -37,8 +37,8 @@ class CustomTextFormField extends StatelessWidget{
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         enabledBorder: border(DefaultColors.border),
         focusedBorder: border(DefaultColors.accent, 2),
-        errorBorder: border(DefaultColors.error),
-        focusedErrorBorder: border(DefaultColors.error, 2),
+        errorBorder: border(DefaultColors.danger),
+        focusedErrorBorder: border(DefaultColors.danger, 2),
       ),
       validator: validator,
     );
