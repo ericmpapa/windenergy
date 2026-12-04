@@ -24,3 +24,24 @@ class CustomTextButton extends StatelessWidget{
     );
   }
 }
+
+class CancelTextButton extends StatelessWidget{
+  final String text;
+  final void Function()? onPressed;
+  const CancelTextButton({super.key, this.text="Cancel", this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: DefaultColors.muted,
+        minimumSize: const Size(0, 44),
+      ),
+      child: Text(
+        text,
+        style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
