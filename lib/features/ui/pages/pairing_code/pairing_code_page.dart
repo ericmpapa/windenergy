@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart' hide BackButton;
+import 'package:windenergy/features/domain/entities/pairing_code.dart';
 import 'package:windenergy/features/ui/core/themes/default.dart';
 import 'package:windenergy/features/ui/core/widgets/code_boxes.dart';
 import 'package:windenergy/features/ui/core/widgets/custom_buttons.dart';
@@ -18,6 +21,21 @@ class PairingCodePage extends StatefulWidget{
 class _PairingCodePageState extends State<PairingCodePage> {
   final loading = false;
   String serialNumber = "WT-AA123ALM65";
+  PairingCode pairingCode = PairingCode(codeHash: "OLBM1KLP78");
+
+  String _generatePairingCode(){
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
+    final rnd = Random();
+    return String.fromCharCodes(
+      Iterable.generate(10, (_)=> alphabet.codeUnitAt(rnd.nextInt(alphabet.length - 1)))
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    pairingCode = PairingCode(codeHash: _generatePairingCode());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,19 +73,28 @@ class _PairingCodePageState extends State<PairingCodePage> {
                       const SizedBox(height: 16),
                       HintLabel1(text: "Enter this code on the wind turbine $serialNumber to confirm its association with your account."),
                       const SizedBox(height: 32),
-                      CodeBoxes(code: "AABA8945EM", dimmed: false),
+                      CodeBoxes(code: pairingCode.codeHash, dimmed: false),
                       const SizedBox(height: 20),
-                      PairingStatusCard(code:"AABA8945EM",expiringDelaySec: 0),
+                      PairingStatusCard(code:pairingCode.codeHash,expiringDelaySec: 240, validation: true,),
                       const SizedBox(height: 20),
-                      PairingStep(label: "Code generated"),
+                      PairingStep(label: "Code generated", done: true),
                       const SizedBox(height: 20),
-                      PairingStep(label: "Validation on turbine"),
+                      PairingStep(label: "Validation on turbine",active: true),
                       const SizedBox(height: 20),
                       PairingStep(label: "Turbine has added to your list"),
                       Spacer(),
-                      CustomFilledButton(text: "Regenerate security code", onPressed: (){},),
+                      CustomFilledButton(text: "Regenerate security code", onPressed: (){
+                        setState(() {
+                          pairingCode = PairingCode(codeHash: _generatePairingCode());
+                        });
+                      },),
                       const SizedBox(height: 20),
-                      CancelTextButton()
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          CancelTextButton(onPressed: (){},),
+                        ],
+                      )
                     ],
                   ),
                 ),
