@@ -26,6 +26,7 @@ class _SignupPageState extends State<SignupPage> {
   final _formKey = GlobalKey<FormState>();
   final signUpModel = sl.get<SignupPageViewModel>();
   bool _termAccepted = false;
+  bool _passwordConfirmed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +117,7 @@ class _SignupPageState extends State<SignupPage> {
                       const SizedBox(height: 20),
                       CustomFormLabel(text: "Confirm password"),
                       const SizedBox(height: 6),
-                      PasswordFormField(controller: confirmPasswordCtrl, confirmed: passwordCtrl.text == confirmPasswordCtrl.text),
+                      PasswordFormField(controller: confirmPasswordCtrl, confirmed: _passwordConfirmed),
                       const SizedBox(height: 8),
                       TermValidation(onTap: (accepted){
                         setState(() {
@@ -126,17 +127,20 @@ class _SignupPageState extends State<SignupPage> {
                       const SizedBox(height: 20),
                       Expanded(child: SizedBox()),
                       CustomFilledButton(text: "Create my account", onPressed: (){
-                        final valid = _formKey.currentState!.validate();
-                        if(valid && _termAccepted){
-
-                        }
-                      },),
+                        setState(() {
+                          _passwordConfirmed = passwordCtrl.text == confirmPasswordCtrl.text;
+                          final valid = _formKey.currentState!.validate();
+                          if(valid && _termAccepted){
+                            signUpModel.signUp(fullName: fullNameCtrl.text, email: emailCtrl.text, password: passwordCtrl.text);
+                          }
+                        });
+                      }),
                       const SizedBox(height: 20),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Text(
-                            "You already have an account?",
+                            "You already have an account ?",
                             style: TextStyle(fontSize: 14, color: DefaultColors.muted),
                           ),
                           const SizedBox(width: 6),

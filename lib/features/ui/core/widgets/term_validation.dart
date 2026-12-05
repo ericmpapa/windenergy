@@ -11,7 +11,7 @@ class TermValidation extends StatefulWidget{
 
 class _TermValidationState extends State<TermValidation> {
   bool _accepted = false;
-  bool _termsError = false;
+  bool _termsError = true;
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -21,7 +21,7 @@ class _TermValidationState extends State<TermValidation> {
           onTap: (){
             setState(() {
               _accepted = !_accepted;
-              _termsError = false;
+              _termsError = !_accepted;
               widget.onTap(_accepted);
             });
           },
@@ -33,7 +33,7 @@ class _TermValidationState extends State<TermValidation> {
                 activeColor: DefaultColors.accent,
                 onChanged: (v) => setState(() {
                   _accepted = v ?? false;
-                  _termsError = false;
+                  _termsError = !_accepted;
                   widget.onTap(_accepted);
                 }),
               ),

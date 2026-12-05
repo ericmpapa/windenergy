@@ -9,6 +9,9 @@ import 'package:windenergy/features/ui/core/widgets/hint_labels.dart';
 import 'package:windenergy/features/ui/core/widgets/profile_button.dart';
 import 'package:windenergy/features/ui/core/widgets/total_power_card.dart';
 import 'package:windenergy/features/ui/core/widgets/turbine_card.dart';
+import 'package:windenergy/config/service_locator.dart';
+import 'package:windenergy/features/ui/pages/turbines/turbines_page_view_model.dart';
+import 'package:windenergy/utils/result.dart';
 
 class TurbinesPage extends StatefulWidget{
 
@@ -19,26 +22,70 @@ class TurbinesPage extends StatefulWidget{
 }
 
 class _TurbinesPageState extends State<TurbinesPage> {
-  final loading = false;
-  final listTurbines = <Turbine>[
-    Turbine(status: TurbineStatus.active, serialNumber: "AA01TM4", customName: "Turb. Bankoko", id: 1),
-    Turbine(status: TurbineStatus.active, serialNumber: "AA01TM9", customName: "Turb. Yambi", id: 2),
-    Turbine(status: TurbineStatus.inactive, serialNumber: "AA02TM4", customName: "Turb. Police", id: 3),
-  ];
-  final listTelemetry = <Telemetry>[
-    Telemetry(turbineId: 1, rotationRpm: 312, powerW: 1.9),
-    Telemetry(turbineId: 2, rotationRpm: 268, powerW: 1.5),
-    Telemetry(turbineId: 3, rotationRpm: 312, powerW: 1.9),
-  ];
+  var listTurbines = <Turbine>[];
+  var listTelemetry = <Telemetry>[];
+  var profile = Profile(fullName: "");
+  var readCount = 0;
 
-  final profile = Profile(fullName: "John Doe");
+  final turbinesPageModel = sl.get<TurbinesPageViewModel>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: DefaultColors.background,
-      body: loading? _buildLoader():_buildForm(),
+        backgroundColor: DefaultColors.background,
+        body: ListenableBuilder(
+            listenable: turbinesPageModel,
+            builder: (BuildContext context, Widget? child){
+              final result = turbinesPageModel.result;
+              if(result is Success<Profile>){
+                profile = result.value ?? profile;
+              } else if(result is Success<List<Turbine>>){
+                listTurbines = result.value ?? listTurbines;
+              } else if(result is Success<List<Telemetry>>){
+                listTelemetry = result.value ?? listTelemetry;
+              } else if(result is Success<int>){
+                readCount = result.value ?? readCount;
+              }
+              return SafeArea(child: turbinesPageModel.running? _buildLoader():_buildForm());
+            }
+        )
     );
+  }
+
+  void _onError(){
+    if(!mounted) return;
+    final reason = (turbinesPageModel.result as Error).reason;
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(reason),
+          backgroundColor: DefaultColors.danger,
+        )
+    );
+  }
+
+  void _onSuccess(){
+
+  }
+
+  void _listener(){
+    final result = turbinesPageModel.result;
+
+    if(result is Success){
+      _onSuccess();
+    } else if(result is Error){
+      _onError();
+    }
+  }
+
+  @override
+  void initState(){
+    super.initState();
+    turbinesPageModel.addListener(_listener);
+    //turbinesPageModel.readProfile();
+    // turbinesPageModel.readCount();
+    // turbinesPageModel.readTotalPowerW();
+    turbinesPageModel.readTurbines();
+    // turbinesPageModel.readTelemetries();
   }
 
   Widget _buildLoader(){
@@ -60,7 +107,10 @@ class _TurbinesPageState extends State<TurbinesPage> {
           children: [
             Row(
               children: [
-                BackButton(),
+                BackButton(onPressed: (){
+                  turbinesPageModel.signOut();
+                  Navigator.of(context).pushReplacementNamed("/");
+                },),
                 Expanded(child: SizedBox()),
                 ProfileButton(profile: profile)
               ],
@@ -85,13 +135,18 @@ class _TurbinesPageState extends State<TurbinesPage> {
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (_, i){
                     final turbine = listTurbines[i];
-                    final telemetry = listTelemetry.firstWhere((t)=>t.turbineId == turbine.id);
+                    Telemetry telemetry = Telemetry();
+                    if(listTelemetry.isNotEmpty){
+                      telemetry = listTelemetry.firstWhere((t)=>t.turbineId == turbine.id);
+                    }
                     return TurbineCard(turbine: turbine, telemetry: telemetry);
                   },
                 ),
             ),
             const SizedBox(height: 16),
-            CustomFilledButton(text: "+ Add a turbine", onPressed: (){},),
+            CustomFilledButton(text: "+ Add a turbine", onPressed: (){
+              Navigator.of(context).pushReplacementNamed("/pairing_code");
+            },),
           ],
         ),
       ),
