@@ -66,19 +66,21 @@ class EmailFormField extends CustomTextFormField{
 }
 
 class PasswordFormField extends CustomTextFormField{
+  final bool confirmed;
   PasswordFormField({
     super.key,
-    super.controller
+    super.controller,
+    this.confirmed = true,
   }):super(
       autofillHints: const [AutofillHints.email],
       hintText: "password",
       obscureText: true,
-      validator: (v) => (v == null || v.isEmpty) ? 'Enter your password.' : null,
+      validator: (v) => (v == null || v.isEmpty) ? 'Enter your password.' : (confirmed? null : 'The passwords are not the same'),
   );
 }
 
 class StringFormField extends CustomTextFormField{
-  const StringFormField({
+  StringFormField({
     super.key,
     super.controller,
     super.hintText
@@ -86,6 +88,7 @@ class StringFormField extends CustomTextFormField{
     autofillHints: const [AutofillHints.email],
     obscureText: false,
     textInputType: TextInputType.emailAddress,
+    validator: (v) => (v == null || v.isEmpty) ? 'The field is empty.' : null
   );
 }
 

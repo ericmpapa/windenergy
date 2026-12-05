@@ -7,8 +7,11 @@ import 'package:windenergy/features/ui/core/widgets/custom_text_form_field.dart'
 import 'package:windenergy/features/ui/core/widgets/headers.dart';
 import 'package:windenergy/features/ui/core/widgets/hint_labels.dart';
 import 'package:windenergy/features/ui/core/widgets/term_validation.dart';
+import 'package:windenergy/config/service_locator.dart';
 
-class SignupPage extends StatefulWidget{
+
+import 'package:windenergy/features/ui/pages/signup/signup_page_view_model.dart';
+import 'package:windenergy/utils/result.dart';class SignupPage extends StatefulWidget{
   const SignupPage({super.key});
 
   @override
@@ -16,14 +19,56 @@ class SignupPage extends StatefulWidget{
 }
 
 class _SignupPageState extends State<SignupPage> {
-  final loading = false;
+  final fullNameCtrl = TextEditingController();
+  final emailCtrl = TextEditingController();
+  final passwordCtrl = TextEditingController();
+  final confirmPasswordCtrl = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final signUpModel = sl.get<SignupPageViewModel>();
+  bool _termAccepted = false;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: DefaultColors.background,
-      body: loading? _buildLoader():_buildForm(),
+        backgroundColor: DefaultColors.background,
+        body: ListenableBuilder(
+            listenable: signUpModel,
+            builder: (BuildContext context, Widget? child){
+              return SafeArea(child: signUpModel.running? _buildLoader():_buildForm());
+            }
+        )
     );
+  }
+
+  void _onError(){
+    if(!mounted) return;
+    final reason = (signUpModel.result as Error).reason;
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(reason),
+          backgroundColor: DefaultColors.danger,
+        )
+    );
+  }
+
+  void _onSuccess(){
+    Navigator.of(context).pushReplacementNamed("/turbines");
+  }
+
+  void _listener(){
+    final result = signUpModel.result;
+
+    if(result is Success){
+      _onSuccess();
+    } else if(result is Error){
+      _onError();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    signUpModel.addListener(_listener);
   }
 
   Widget _buildLoader(){
@@ -44,6 +89,7 @@ class _SignupPageState extends State<SignupPage> {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: constraints.maxHeight - 72),
               child: Form(
+                key: _formKey,
                 child: IntrinsicHeight(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,24 +104,33 @@ class _SignupPageState extends State<SignupPage> {
                       const SizedBox(height: 32),
                       CustomFormLabel(text: "Full name"),
                       const SizedBox(height: 6),
-                      StringFormField(hintText: "First and family name"),
+                      StringFormField(hintText: "First and family name", controller: fullNameCtrl,),
                       const SizedBox(height: 20),
                       CustomFormLabel(text: "E-mail"),
                       const SizedBox(height: 6),
-                      EmailFormField(),
+                      EmailFormField(controller: emailCtrl,),
                       const SizedBox(height: 20),
                       CustomFormLabel(text: "Password"),
                       const SizedBox(height: 6),
-                      PasswordFormField(),
+                      PasswordFormField(controller: passwordCtrl,),
                       const SizedBox(height: 20),
                       CustomFormLabel(text: "Confirm password"),
                       const SizedBox(height: 6),
-                      PasswordFormField(),
+                      PasswordFormField(controller: confirmPasswordCtrl, confirmed: passwordCtrl.text == confirmPasswordCtrl.text),
                       const SizedBox(height: 8),
-                      TermValidation(onTap: (accepted){}),
+                      TermValidation(onTap: (accepted){
+                        setState(() {
+                          _termAccepted = accepted;
+                        });
+                      }),
                       const SizedBox(height: 20),
                       Expanded(child: SizedBox()),
-                      CustomFilledButton(text: "Create my account", onPressed: (){},),
+                      CustomFilledButton(text: "Create my account", onPressed: (){
+                        final valid = _formKey.currentState!.validate();
+                        if(valid && _termAccepted){
+
+                        }
+                      },),
                       const SizedBox(height: 20),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,

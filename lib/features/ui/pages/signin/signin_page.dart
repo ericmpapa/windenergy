@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:windenergy/features/ui/core/themes/default.dart';
 import 'package:windenergy/features/ui/core/widgets/custom_buttons.dart';
@@ -7,6 +9,9 @@ import 'package:windenergy/features/ui/core/widgets/custom_text_form_field.dart'
 import 'package:windenergy/features/ui/core/widgets/headers.dart';
 import 'package:windenergy/features/ui/core/widgets/hint_labels.dart';
 import 'package:windenergy/features/ui/core/widgets/logo.dart';
+import 'package:windenergy/config/service_locator.dart';
+import 'package:windenergy/features/ui/pages/signin/signin_page_view_model.dart';
+import 'package:windenergy/utils/result.dart';
 
 class SigninPage extends StatefulWidget{
   const SigninPage({super.key});
@@ -16,15 +21,53 @@ class SigninPage extends StatefulWidget{
 }
 
 class _SigninPageState extends State<SigninPage> {
-  final loading = false;
+  final emailCtrl = TextEditingController();
+  final passwordCtrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final signInModel = sl.get<SigninPageViewModel>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: DefaultColors.background,
-      body: loading? _buildLoader():_buildForm(),
+      body: ListenableBuilder(
+          listenable: signInModel, 
+          builder: (BuildContext context, Widget? child){
+            return SafeArea(child: signInModel.running? _buildLoader():_buildForm());
+          }
+      )
     );
+  }
+
+  void _onError(){
+    if(!mounted) return;
+    final reason = (signInModel.result as Error).reason;
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(reason),
+          backgroundColor: DefaultColors.danger,
+        )
+    );
+  }
+
+  void _onSuccess(){
+    Navigator.of(context).pushReplacementNamed("/turbines");
+  }
+
+  void _listener(){
+    final result = signInModel.result;
+
+    if(result is Success){
+      _onSuccess();
+    } else if(result is Error){
+      _onError();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    signInModel.addListener(_listener);
   }
 
   Widget _buildLoader(){
@@ -58,20 +101,20 @@ class _SigninPageState extends State<SigninPage> {
                       const SizedBox(height: 32),
                       CustomFormLabel(text: "E-mail"),
                       const SizedBox(height: 6),
-                      EmailFormField(),
+                      EmailFormField(controller: emailCtrl),
                       const SizedBox(height: 20),
                       CustomFormLabel(text: "Password"),
                       const SizedBox(height: 6),
-                      PasswordFormField(),
+                      PasswordFormField(controller: passwordCtrl),
                       const SizedBox(height: 8),
                       CustomTextButton(text: "Recover password",onPressed: (){},),
                       Expanded(child: SizedBox()),
                       CustomFilledButton(text: "Sign-In", onPressed: (){
                         final valid = _formKey.currentState!.validate();
                         if(valid){
-                          
+                          signInModel.signIn(email: emailCtrl.text, password: passwordCtrl.text);
                         }
-                      },),
+                      }),
                       const SizedBox(height: 20),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,

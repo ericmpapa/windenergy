@@ -5,8 +5,8 @@ import 'package:windenergy/features/ui/pages/tubine_detail/turbine_detail_page.d
 import 'package:windenergy/features/ui/pages/turbines/turbines_page.dart';
 import 'package:windenergy/config/service_locator.dart';
 
-void main() {
-  initSl();
+void main() async {
+  await initSl();
   runApp(MaterialApp(
     title: "windenergy",
     routes: {
