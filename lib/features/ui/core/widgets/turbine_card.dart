@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:windenergy/features/domain/entities/telemetry.dart';
 import 'package:windenergy/features/domain/entities/turbine.dart';
 import 'package:windenergy/features/ui/core/themes/default.dart';

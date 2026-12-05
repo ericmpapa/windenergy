@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:windenergy/features/ui/core/themes/default.dart';
 
-class Step extends StatelessWidget {
-  const Step({super.key, required this.label, this.done = false, this.active = false, this.last = false});
+class PairingStep extends StatelessWidget {
+  const PairingStep({super.key, required this.label, this.done = false, this.active = false, this.last = false});
   final String label;
   final bool done;
   final bool active;
