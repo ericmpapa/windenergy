@@ -17,6 +17,7 @@ class SigninPage extends StatefulWidget{
 
 class _SigninPageState extends State<SigninPage> {
   final loading = false;
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +45,7 @@ class _SigninPageState extends State<SigninPage> {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight - 72),
             child: Form(
+                key: _formKey,
                 child: IntrinsicHeight(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,16 +66,24 @@ class _SigninPageState extends State<SigninPage> {
                       const SizedBox(height: 8),
                       CustomTextButton(text: "Recover password",onPressed: (){},),
                       Expanded(child: SizedBox()),
-                      CustomFilledButton(text: "Sign-In", onPressed: (){},),
+                      CustomFilledButton(text: "Sign-In", onPressed: (){
+                        final valid = _formKey.currentState!.validate();
+                        if(valid){
+                          
+                        }
+                      },),
+                      const SizedBox(height: 20),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Text(
-                            "Don't have an account?",
+                            "Don't have an account ?",
                             style: TextStyle(fontSize: 14, color: DefaultColors.muted),
                           ),
                           const SizedBox(width: 6),
-                          CustomTextButton(text: "Sign-Up", onPressed: (){},)
+                          CustomTextButton(text: "Sign-Up", onPressed: (){
+                            Navigator.of(context).pushReplacementNamed("/signup");
+                          }),
                         ],
                       ),
                     ],

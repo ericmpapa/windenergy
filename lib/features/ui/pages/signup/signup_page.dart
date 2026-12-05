@@ -6,7 +6,6 @@ import 'package:windenergy/features/ui/core/widgets/custom_text_button.dart';
 import 'package:windenergy/features/ui/core/widgets/custom_text_form_field.dart';
 import 'package:windenergy/features/ui/core/widgets/headers.dart';
 import 'package:windenergy/features/ui/core/widgets/hint_labels.dart';
-import 'package:windenergy/features/ui/core/widgets/logo.dart';
 import 'package:windenergy/features/ui/core/widgets/term_validation.dart';
 
 class SignupPage extends StatefulWidget{
@@ -49,7 +48,9 @@ class _SignupPageState extends State<SignupPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      BackButton(),
+                      BackButton(onPressed: (){
+                        Navigator.of(context).pushReplacementNamed("/");
+                      },),
                       const SizedBox(height: 16),
                       Header2(text: "New account"),
                       const SizedBox(height: 16),
@@ -75,6 +76,7 @@ class _SignupPageState extends State<SignupPage> {
                       const SizedBox(height: 20),
                       Expanded(child: SizedBox()),
                       CustomFilledButton(text: "Create my account", onPressed: (){},),
+                      const SizedBox(height: 20),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -83,7 +85,9 @@ class _SignupPageState extends State<SignupPage> {
                             style: TextStyle(fontSize: 14, color: DefaultColors.muted),
                           ),
                           const SizedBox(width: 6),
-                          CustomTextButton(text: "Sign-In", onPressed: (){},)
+                          CustomTextButton(text: "Sign-In", onPressed: (){
+                            Navigator.of(context).pushReplacementNamed("/");
+                          },)
                         ],
                       ),
                     ],

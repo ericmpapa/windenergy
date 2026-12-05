@@ -20,12 +20,12 @@ class OrientationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Orientation de l’éolienne', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          const Text('Wind turbine orientation', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           Row(
             children: [
               Semantics(
-                label: 'Boussole : éolienne orientée à ${orientationDeg.round()} degrés, ${_compassLabel(orientationDeg)}',
+                label: 'Compass: wind turbine oriented at ${orientationDeg.round()} degrees, ${_compassLabel(orientationDeg)}',
                 child: SizedBox(
                   width: 150,
                   height: 150,
@@ -37,21 +37,21 @@ class OrientationCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Éolienne', style: TextStyle(fontSize: 12, color: DefaultColors.muted)),
+                    const Text('Turbine', style: TextStyle(fontSize: 12, color: DefaultColors.muted)),
                     Text(
                       '${orientationDeg.round()}° ${_compassLabel(orientationDeg)}',
                       style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
                     ),
                     if (wind != null) ...[
                       const SizedBox(height: 10),
-                      const Text('Direction du vent', style: TextStyle(fontSize: 12, color: DefaultColors.muted)),
+                      const Text('Wind direction', style: TextStyle(fontSize: 12, color: DefaultColors.muted)),
                       Text(
                         '${wind!.round()}° ${_compassLabel(wind!)}',
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: DefaultColors.warning),
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Écart : ${gap!.round()}°, ${gap <= 15 ? 'bien alignée' : 'à surveiller'}',
+                        'Gap : ${gap!.round()}°, ${gap <= 15 ? 'well-aligned' : 'to keep an eye on'}',
                         style: const TextStyle(fontSize: 12, color: DefaultColors.muted),
                       ),
                     ],
